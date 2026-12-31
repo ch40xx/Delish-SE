@@ -170,7 +170,9 @@ const updateUser = asyncHandler(async (req, res) => {
   if (user) {
     user.name = req.body.name || user.name;
     user.email = req.body.email || user.email;
-    user.isAdmin = Boolean(req.body.isAdmin ?? user.isAdmin);
+    // a super admin without isAdmin could never get back in to undo it
+    user.isAdmin =
+      user.isSuperAdmin || Boolean(req.body.isAdmin ?? user.isAdmin);
 
     const updatedUser = await user.save();
 

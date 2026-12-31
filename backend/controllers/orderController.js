@@ -18,15 +18,19 @@ const addOrderItems = asyncHandler(async (req, res) => {
       _id: { $in: orderItems.map((item) => String(item._id)) },
     });
 
+    const ordered = new Map(); // the same product can be on several lines
+
     // Names and prices come from the database: the browser's copy can be edited.
     const items = orderItems.map((item) => {
       const product = products.find((p) => p.id === item._id);
       const quantity = Number(item.quantity);
+      const total = (ordered.get(item._id) ?? 0) + quantity;
+      ordered.set(item._id, total);
       if (
         !product ||
         !Number.isInteger(quantity) ||
         quantity < 1 ||
-        quantity > product.countInStock
+        total > product.countInStock
       ) {
         res.status(400);
         throw new Error(`${product?.name ?? "An item"} is not available`);
@@ -47,6 +51,13 @@ const addOrderItems = asyncHandler(async (req, res) => {
     const shippingPrice = itemsPrice > 1000 ? 0 : 150;
     const taxPrice = money(0.15 * itemsPrice);
     const totalPrice = money(itemsPrice + shippingPrice + taxPrice);
+
+    if (Number(req.body.totalPrice) !== totalPrice) {
+      res.status(409);
+      throw new Error(
+        "Prices have changed. Add the items to your cart again to see the new total."
+      );
+    }
 
     const order = new Order({
       orderItems: items,

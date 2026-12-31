@@ -31,7 +31,7 @@ const signUp = async (name, roles) => {
   return { cookie, id: data._id, ...body };
 };
 
-const order = (cookie, item = {}) =>
+const order = (cookie, item = {}, extra = {}) =>
   call("/orders", {
     cookie,
     method: "POST",
@@ -41,7 +41,8 @@ const order = (cookie, item = {}) =>
       ],
       shippingAddress: { address: "a", city: "b", postalCode: "c" },
       paymentMethod: "esewa",
-      totalPrice: 1,
+      totalPrice: 380, // 2 x 100, 150 shipping, 15% tax
+      ...extra,
     },
   });
 
@@ -91,6 +92,9 @@ test("orders use the shop's prices, not the browser's", async () => {
 test("impossible orders are refused", async () => {
   for (const quantity of [0, -1, 1.5, 6, undefined])
     assert.equal((await order(buyer.cookie, { quantity })).status, 400, String(quantity));
+  const line = { _id: product._id, quantity: 3 };
+  assert.equal((await order(buyer.cookie, {}, { orderItems: [line, line] })).status, 400);
+  assert.equal((await order(buyer.cookie, {}, { totalPrice: 265 })).status, 409);
   const empty = { cookie: buyer.cookie, method: "POST", body: {} };
   assert.equal((await call("/orders", empty)).status, 400);
 });
@@ -151,6 +155,9 @@ test("a super admin can take admin rights away", async () => {
   const body = { isAdmin: false };
   await call(`/users/${admin.id}`, { cookie: boss.cookie, method: "PUT", body });
   assert.equal((await call("/orders", { cookie: admin.cookie })).status, 403);
+  // but not from a super admin, who could then never undo it
+  await call(`/users/${boss.id}`, { cookie: boss.cookie, method: "PUT", body });
+  assert.equal((await call("/users", { cookie: boss.cookie })).status, 200);
 });
 
 test("a deleted user's cookie stops working", async () => {

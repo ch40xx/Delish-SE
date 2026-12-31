@@ -48,6 +48,14 @@ const UserEditScreen = () => {
     }
   };
 
+  if (isLoading) return <Loader />;
+  if (error)
+    return (
+      <Message variant="danger">
+        {error?.data?.message || error.error}
+      </Message>
+    );
+
   return (
     <div className="mt-20">
       <form onSubmit={submitHandler}>

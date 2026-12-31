@@ -28,10 +28,11 @@ const ProductEditScreen = () => {
   const {
     data: product,
     isLoading,
+    error,
     refetch,
   } = useGetProductsDetailsQuery(productId);
 
-  const [updateProduct, { isLoading: isUpdating, error }] =
+  const [updateProduct, { isLoading: isUpdating }] =
     useUpdateProductMutation();
 
   const [uploadProductImage, { isLoading: loadingUpload }] =
