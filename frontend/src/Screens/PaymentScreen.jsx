@@ -8,11 +8,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { savePaymentMethod } from "../slices/cartSlice";
 
 const PaymentScreen = () => {
-  const [paymentMethod, setPaymentMethod] = useState("");
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cart = useSelector((state) => state.cart);
+  const [paymentMethod, setPaymentMethod] = useState("Esewa");
   const { shippingAddress } = cart;
 
   useEffect(() => {
@@ -49,11 +48,12 @@ const PaymentScreen = () => {
                 type="radio"
                 id="esewa"
                 value="Esewa"
+                checked={paymentMethod === "Esewa"}
                 name="paymentMethod"
                 required
-                checked
               />
               <img
+                alt="Esewa"
                 src="https://th.bing.com/th/id/OIP.fN2-tKH3zajr_XyM520I7wAAAA?rs=1&pid=ImgDetMain"
                 height={150}
                 width={150}
@@ -66,10 +66,12 @@ const PaymentScreen = () => {
                 onChange={(e) => setPaymentMethod(e.target.value)}
                 id="khalti"
                 value="Khalti"
+                checked={paymentMethod === "Khalti"}
                 name="paymentMethod"
                 required
               />
               <img
+                alt="Khalti"
                 src="https://th.bing.com/th/id/OIP.ADJALfL3YRw7X_KD7TIpOgHaEI?pid=ImgDet&w=474&h=264&rs=1"
                 height={150}
                 width={150}
@@ -81,11 +83,13 @@ const PaymentScreen = () => {
                 type="radio"
                 id="IME Pay"
                 value="IME pay"
+                checked={paymentMethod === "IME pay"}
                 name="paymentMethod"
                 required
                 onChange={(e) => setPaymentMethod(e.target.value)}
               />
               <img
+                alt="IME pay"
                 src="https://th.bing.com/th/id/OIP.9y2oN9xbF6RqP0boI07rPQHaE0?pid=ImgDet&w=474&h=308&rs=1"
                 height={150}
                 width={150}

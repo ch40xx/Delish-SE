@@ -21,7 +21,7 @@ const ProductListScreen = () => {
     if (window.confirm("Are you sure?")) {
       console.log("Delete", id);
       try {
-        await deleteProduct(id);
+        await deleteProduct(id).unwrap();
         refetch();
       } catch (err) {
         toast.error(err?.data?.message || err.error);
@@ -32,7 +32,7 @@ const ProductListScreen = () => {
   const createProductHandler = async () => {
     if (window.confirm("Are you sure? Youre about to create a new product.")) {
       try {
-        await createProduct();
+        await createProduct().unwrap();
         refetch();
       } catch (err) {
         toast.error(err?.data?.message || err.error);
@@ -83,7 +83,7 @@ const ProductListScreen = () => {
                         src={product.imageSrc}
                         height={45}
                         width={45}
-                        alt={product.imgAlt}
+                        alt={product.imageAlt}
                       />
                     </td>
                     <td>{product.name}</td>

@@ -20,6 +20,7 @@ const authUser = asyncHandler(async (req, res) => {
       name: user.name,
       email: user.email,
       isAdmin: user.isAdmin,
+      isSuperAdmin: user.isSuperAdmin,
     });
   } else {
     res.status(401);
@@ -52,6 +53,7 @@ const registerUser = asyncHandler(async (req, res) => {
         name: user.name,
         email: user.email,
         isAdmin: user.isAdmin,
+        isSuperAdmin: user.isSuperAdmin,
       });
     } else {
       res.status(400);
@@ -84,6 +86,7 @@ const getUserProfile = asyncHandler(async (req, res) => {
       name: user.name,
       email: user.email,
       isAdmin: user.isAdmin,
+      isSuperAdmin: user.isSuperAdmin,
     });
   } else {
     res.status(404);
@@ -111,6 +114,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
       name: updatedUser.name,
       email: updatedUser.email,
       isAdmin: updatedUser.isAdmin,
+      isSuperAdmin: updatedUser.isSuperAdmin,
     });
   } else {
     res.status(404);

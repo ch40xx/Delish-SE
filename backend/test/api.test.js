@@ -142,6 +142,9 @@ test("user list needs a super admin and never shows password hashes", async () =
   const { status, data } = await call("/users", { cookie: boss.cookie });
   assert.equal(status, 200);
   assert.ok(data.every((user) => !("password" in user)));
+  // the pages show the super admin links and screens by this field
+  const login = { method: "POST", body: { email: boss.email, password: boss.password } };
+  assert.equal((await call("/users/auth", login)).data.isSuperAdmin, true);
 });
 
 test("a super admin can take admin rights away", async () => {
