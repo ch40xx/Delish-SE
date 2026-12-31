@@ -156,7 +156,8 @@ test("a super admin can take admin rights away", async () => {
   await call(`/users/${admin.id}`, { cookie: boss.cookie, method: "PUT", body });
   assert.equal((await call("/orders", { cookie: admin.cookie })).status, 403);
   // but not from a super admin, who could then never undo it
-  await call(`/users/${boss.id}`, { cookie: boss.cookie, method: "PUT", body });
+  const own = await call(`/users/${boss.id}`, { cookie: boss.cookie, method: "PUT", body });
+  assert.equal(own.status, 400);
   assert.equal((await call("/users", { cookie: boss.cookie })).status, 200);
 });
 

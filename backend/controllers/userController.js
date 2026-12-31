@@ -170,9 +170,12 @@ const updateUser = asyncHandler(async (req, res) => {
   if (user) {
     user.name = req.body.name || user.name;
     user.email = req.body.email || user.email;
-    // a super admin without isAdmin could never get back in to undo it
-    user.isAdmin =
-      user.isSuperAdmin || Boolean(req.body.isAdmin ?? user.isAdmin);
+    user.isAdmin = Boolean(req.body.isAdmin ?? user.isAdmin);
+    if (user.isSuperAdmin && !user.isAdmin) {
+      // without isAdmin they could never get back in to undo it
+      res.status(400);
+      throw new Error("A super admin must stay an admin");
+    }
 
     const updatedUser = await user.save();
 

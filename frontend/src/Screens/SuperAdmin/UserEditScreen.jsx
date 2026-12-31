@@ -44,7 +44,7 @@ const UserEditScreen = () => {
       refetch();
       navigate("/superadmin/userlist");
     } catch (err) {
-      toast.error("User update failed");
+      toast.error(err?.data?.message || "User update failed");
     }
   };
 
