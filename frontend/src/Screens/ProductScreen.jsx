@@ -123,7 +123,7 @@ const ProductScreen = () => {
                   </h3>
                   <select
                     value={qty}
-                    onChange={(e) => setQty(e.target.value)}
+                    onChange={(e) => setQty(Number(e.target.value))}
                     className="w-1/4 p-2 border-2 rounded-lg text-center"
                   >
                     {[...Array(product.countInStock).keys()].map((x) => (

@@ -35,7 +35,7 @@ const OrderScreen = () => {
   return isLoading ? (
     <Loader />
   ) : error ? (
-    <Messsage variant="danger">{error}</Messsage>
+    <Messsage variant="danger">{error?.data?.message || error.error}</Messsage>
   ) : (
     <>
       <div className="mt-20 ml-8">

@@ -46,7 +46,7 @@ export const productsApiSlice = apiSlice.injectEndpoints({
       }),
     }),
     createReview: builder.mutation({
-      query: (productId, data) => ({
+      query: ({ productId, ...data }) => ({
         url: `${PRODUCTS_URL}/${productId}/reviews`,
         method: "POST",
         body: data,

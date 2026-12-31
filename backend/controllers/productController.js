@@ -6,7 +6,13 @@ import Product from "../model/productModel.js";
 // @access  Public
 const getProdcuts = asyncHandler(async (req, res) => {
   const keyword = req.query.keyword
-    ? { name: { $regex: req.query.keyword, $options: "i" } }
+    ? {
+        name: {
+          // Plain text, not a pattern: "(" would otherwise be a server error
+          $regex: String(req.query.keyword).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          $options: "i",
+        },
+      }
     : {};
 
   const products = await Product.find({ ...keyword });
@@ -31,6 +37,7 @@ const getProductById = asyncHandler(async (req, res) => {
 //@access Private/Admin
 const createProduct = asyncHandler(async (req, res) => {
   const product = new Product({
+    user: req.user._id,
     name: "New PRODUCT",
     href: "/somelinkto-prdct",
     price: "35",
@@ -57,8 +64,19 @@ const createProduct = asyncHandler(async (req, res) => {
 // @route   PUT /api/products/:id
 // @access  Private/Admin
 const updateProduct = asyncHandler(async (req, res) => {
-  const { name, price, description, image, seller, category, countInStock } =
-    req.body;
+  const {
+    name,
+    price,
+    description,
+    image,
+    seller,
+    category,
+    countInStock,
+    unit,
+    freshness,
+    dateHarvested,
+    expiresAt,
+  } = req.body;
 
   const product = await Product.findById(req.params.id);
 

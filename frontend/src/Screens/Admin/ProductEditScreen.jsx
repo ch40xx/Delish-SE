@@ -31,7 +31,7 @@ const ProductEditScreen = () => {
     refetch,
   } = useGetProductsDetailsQuery(productId);
 
-  const [updateProduct, { isLoading: isUpdating }, error] =
+  const [updateProduct, { isLoading: isUpdating, error }] =
     useUpdateProductMutation();
 
   const [uploadProductImage, { isLoading: loadingUpload }] =
@@ -44,6 +44,7 @@ const ProductEditScreen = () => {
 
     try {
       const res = await uploadProductImage(formData).unwrap();
+      setImage(res.image);
       toast.success(res.message);
     } catch (err) {
       toast.error(err?.data?.message || err.error);
@@ -90,7 +91,7 @@ const ProductEditScreen = () => {
     const result = await updateProduct(updatedProduct);
 
     if (result.error) {
-      toast.error(result.error);
+      toast.error(result.error?.data?.message || result.error.error);
     } else {
       toast.success("Product updated successfully");
       navigate("/admin/productlist");
@@ -110,7 +111,7 @@ const ProductEditScreen = () => {
             <Loader />
           ) : error ? (
             <Message variant="danger">
-              {error?.message?.data || error.error}
+              {error?.data?.message || error.error}
             </Message>
           ) : (
             <>
@@ -154,7 +155,7 @@ const ProductEditScreen = () => {
                       id="image"
                       placeholder="Enter image"
                       value={image}
-                      onChange={(e) => setImage}
+                      onChange={(e) => setImage(e.target.value)}
                     />
                     <input
                       type="file"

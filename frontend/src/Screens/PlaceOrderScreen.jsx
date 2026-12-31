@@ -117,7 +117,7 @@ const PlaceOrderScreen = () => {
                       </div>
                       <div className="flex flex-col gap-y-2">
                         <div className="font-primary text-xl">
-                          <Link to={`/products/${item.product}`}>
+                          <Link to={`/product/${item._id}`}>
                             {item.name}
                           </Link>
                         </div>

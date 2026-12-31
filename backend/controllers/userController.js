@@ -9,10 +9,10 @@ import generateToken from "../utils/generateToken.js";
 const authUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const user = await User.findOne({
-    email,
+    email: String(email), // an object here would be run as a query
   });
 
-  if (user && (await user.matchPassword(password))) {
+  if (user && (await user.matchPassword(String(password)))) {
     generateToken(res, user._id);
 
     res.json({
@@ -122,7 +122,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 //@route GET /api/users
 //@acess Private/Admin
 const getUsers = asyncHandler(async (req, res) => {
-  const users = await User.find({});
+  const users = await User.find({}).select("-password");
   res.status(200).json(users);
 });
 
@@ -166,7 +166,7 @@ const updateUser = asyncHandler(async (req, res) => {
   if (user) {
     user.name = req.body.name || user.name;
     user.email = req.body.email || user.email;
-    user.isAdmin = Boolean(req.body.isAdmin) || Boolean(user.isAdmin);
+    user.isAdmin = Boolean(req.body.isAdmin ?? user.isAdmin);
 
     const updatedUser = await user.save();
 
