@@ -10,11 +10,11 @@ import {
 } from "../../slices/usersApiSlice";
 
 const UserEditScreen = () => {
-  const { id: userId } = useParams;
+  const { id: userId } = useParams();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [isAdmin, setIsAdmin] = useState("false");
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const {
     data: user,
@@ -39,14 +39,22 @@ const UserEditScreen = () => {
     e.preventDefault();
 
     try {
-      await updateUser({ userId, name, email, isAdmin });
+      await updateUser({ userId, name, email, isAdmin }).unwrap();
       toast.success("User updated successfully");
       refetch();
       navigate("/superadmin/userlist");
     } catch (err) {
-      toast.error("User update failed");
+      toast.error(err?.data?.message || "User update failed");
     }
   };
+
+  if (isLoading) return <Loader />;
+  if (error)
+    return (
+      <Message variant="danger">
+        {error?.data?.message || error.error}
+      </Message>
+    );
 
   return (
     <div className="mt-20">

@@ -1,6 +1,7 @@
 import path from "path";
 import express from "express";
 import multer from "multer";
+import { protect, admin } from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 const storage = multer.diskStorage({
@@ -16,26 +17,25 @@ const storage = multer.diskStorage({
 });
 
 function checkFileType(file, cb) {
-  const filetypes = /jpg|jpeg|png/;
+  const filetypes = /^(\.|image\/)(jpg|jpeg|png)$/;
   const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
   const mimetype = filetypes.test(file.mimetype);
   if (extname && mimetype) {
     return cb(null, true);
   } else {
-    cb("Images only!");
+    cb(Object.assign(new Error("Images only!"), { status: 400 }));
   }
 }
 
 const upload = multer({
   storage,
-  //   fileFilter: function (req, file, cb) {
-  //     checkFileType(file, cb);
-  //   },
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => checkFileType(file, cb),
 });
 
-router.post("/", upload.single("image"), (req, res) => {
+router.post("/", protect, admin, upload.single("image"), (req, res) => {
   res.send({
-    messsage: "Image uploaded",
+    message: "Image uploaded",
     image: `/${req.file.path}`,
   });
 });

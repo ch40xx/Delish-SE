@@ -12,12 +12,16 @@ const protect = asyncHandler(async (req, res, next) => {
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       req.user = await User.findById(decoded.userId).select("-password");
-      next();
     } catch (err) {
       console.log(err);
       res.status(401);
       throw new Error("Not Authorized, token failed");
     }
+    if (!req.user) {
+      res.status(401);
+      throw new Error("Not Authorized, user no longer exists");
+    }
+    next();
   } else {
     res.status(401);
     throw new Error("Not Authorized, no token");
@@ -29,6 +33,7 @@ const admin = (req, res, next) => {
   if (req.user && req.user.isAdmin) {
     next();
   } else {
+    res.status(403);
     throw new Error("Not authorized as Admin");
   }
 };
@@ -38,6 +43,7 @@ const superAdmin = (req, res, next) => {
   if (req.user && req.user.isAdmin && req.user.isSuperAdmin) {
     next();
   } else {
+    res.status(403);
     throw new Error("Not authorized as Super Admin");
   }
 };

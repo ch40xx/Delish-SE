@@ -4,7 +4,7 @@ import { apiSlice } from "./apiSlice";
 export const productsApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getProducts: builder.query({
-      query: ({ keyword }) => ({
+      query: ({ keyword } = {}) => ({
         url: PRODUCTS_URL,
         params: { keyword },
       }),
@@ -46,7 +46,7 @@ export const productsApiSlice = apiSlice.injectEndpoints({
       }),
     }),
     createReview: builder.mutation({
-      query: (productId, data) => ({
+      query: ({ productId, ...data }) => ({
         url: `${PRODUCTS_URL}/${productId}/reviews`,
         method: "POST",
         body: data,

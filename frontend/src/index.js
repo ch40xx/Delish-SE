@@ -54,7 +54,7 @@ const router = createBrowserRouter(
         <Route path="/admin/product/:id/edit" element={<ProductEditScreen />} />
       </Route>
 
-      <Route path="" elemenet={<SuperAdminRoute />}>
+      <Route path="" element={<SuperAdminRoute />}>
         <Route path="/superadmin/userlist" element={<UserListScreen />} />
         <Route
           path="/superadmin/userlist/:id/edit"

@@ -9,10 +9,10 @@ import generateToken from "../utils/generateToken.js";
 const authUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const user = await User.findOne({
-    email,
+    email: String(email), // an object here would be run as a query
   });
 
-  if (user && (await user.matchPassword(password))) {
+  if (user && (await user.matchPassword(String(password)))) {
     generateToken(res, user._id);
 
     res.json({
@@ -20,6 +20,7 @@ const authUser = asyncHandler(async (req, res) => {
       name: user.name,
       email: user.email,
       isAdmin: user.isAdmin,
+      isSuperAdmin: user.isSuperAdmin,
     });
   } else {
     res.status(401);
@@ -52,6 +53,7 @@ const registerUser = asyncHandler(async (req, res) => {
         name: user.name,
         email: user.email,
         isAdmin: user.isAdmin,
+        isSuperAdmin: user.isSuperAdmin,
       });
     } else {
       res.status(400);
@@ -84,6 +86,7 @@ const getUserProfile = asyncHandler(async (req, res) => {
       name: user.name,
       email: user.email,
       isAdmin: user.isAdmin,
+      isSuperAdmin: user.isSuperAdmin,
     });
   } else {
     res.status(404);
@@ -111,6 +114,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
       name: updatedUser.name,
       email: updatedUser.email,
       isAdmin: updatedUser.isAdmin,
+      isSuperAdmin: updatedUser.isSuperAdmin,
     });
   } else {
     res.status(404);
@@ -122,7 +126,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 //@route GET /api/users
 //@acess Private/Admin
 const getUsers = asyncHandler(async (req, res) => {
-  const users = await User.find({});
+  const users = await User.find({}).select("-password");
   res.status(200).json(users);
 });
 
@@ -166,7 +170,12 @@ const updateUser = asyncHandler(async (req, res) => {
   if (user) {
     user.name = req.body.name || user.name;
     user.email = req.body.email || user.email;
-    user.isAdmin = Boolean(req.body.isAdmin) || Boolean(user.isAdmin);
+    user.isAdmin = Boolean(req.body.isAdmin ?? user.isAdmin);
+    if (user.isSuperAdmin && !user.isAdmin) {
+      // without isAdmin they could never get back in to undo it
+      res.status(400);
+      throw new Error("A super admin must stay an admin");
+    }
 
     const updatedUser = await user.save();
 

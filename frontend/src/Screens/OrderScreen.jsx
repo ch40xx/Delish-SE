@@ -35,7 +35,7 @@ const OrderScreen = () => {
   return isLoading ? (
     <Loader />
   ) : error ? (
-    <Messsage variant="danger">{error}</Messsage>
+    <Messsage variant="danger">{error?.data?.message || error.error}</Messsage>
   ) : (
     <>
       <div className="mt-20 ml-8">
@@ -44,11 +44,13 @@ const OrderScreen = () => {
           <div>
             <h2>Shipping</h2>
             <p>
-              <strong>Name: </strong> {order.user.name}
+              <strong>Name: </strong> {order.user?.name ?? "Deleted user"}
             </p>
             <p>
               <strong>Email: </strong>{" "}
-              <a href={`mailto:${order.user.email}`}>{order.user.email}</a>
+              {order.user && (
+                <a href={`mailto:${order.user.email}`}>{order.user.email}</a>
+              )}
             </p>
             <p>
               <strong>Address: </strong>

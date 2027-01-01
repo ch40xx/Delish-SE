@@ -1,8 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { updateCart } from "../utils/cartUtils";
-const initialState = localStorage.getItem("cartItems")
-  ? JSON.parse(localStorage.getItem("cartItems"))
-  : { cartItems: [], shippingAddress: {}, paymentMethod: "esewa" };
+import { logout } from "./authSlice";
+
+const emptyCart = { cartItems: [], shippingAddress: {}, paymentMethod: "esewa" };
+const initialState = localStorage.getItem("cart")
+  ? JSON.parse(localStorage.getItem("cart"))
+  : emptyCart;
 
 const cartSlice = createSlice({
   name: "cart",
@@ -38,6 +41,13 @@ const cartSlice = createSlice({
       state.cartItems = [];
       return updateCart(state);
     },
+  },
+  extraReducers: (builder) => {
+    // the next person on this computer must not see this one's address
+    builder.addCase(logout, () => {
+      localStorage.removeItem("cart");
+      return emptyCart;
+    });
   },
 });
 
